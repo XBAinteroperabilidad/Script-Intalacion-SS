@@ -139,7 +139,12 @@ SERVER_CODE=""
 if [ -f /etc/xroad/configuration-anchor.xml ]; then
   CENTRAL_SERVER=$(LC_ALL=C grep -oP '(?<=<downloadURL>)https?://\K[^/:<]+' /etc/xroad/configuration-anchor.xml 2>/dev/null | head -1)
 fi
-MSS_SERVER=$(LC_ALL=C grep -rhoP '(?<=<authCertRegServiceAddress>)[^<:]+' /etc/xroad/globalconf 2>/dev/null | head -1)
+MSS_URL=$(LC_ALL=C grep -rhoP '(?<=<authCertRegServiceAddress>)[^<]+' /etc/xroad/globalconf 2>/dev/null | head -1)
+if [ -n "$MSS_URL" ]; then
+  MSS_SERVER="${MSS_URL#*://}"
+  MSS_SERVER="${MSS_SERVER%%/*}"
+  MSS_SERVER="${MSS_SERVER%%:*}"
+fi
 if [ -z "$MSS_SERVER" ] && [[ "$CENTRAL_SERVER" == *central* ]]; then
   MSS_SERVER="${CENTRAL_SERVER/central/mss}"
 fi
